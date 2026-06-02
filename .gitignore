@@ -1,0 +1,71 @@
+# --- Sensitive runtime data (NEVER commit) ---
+# PDF invoices and other user-uploaded material that may contain
+# real customer/vendor/PII data. Keep these out of git history.
+example/
+examples/
+test_data/
+test_pdfs/
+fixtures/
+uploads/
+uploads/**
+api/uploads/
+api/uploads/**
+api/temp/
+api/temp/**
+temp/
+temp/**
+logs/
+logs/**
+
+# --- uv / Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.python-cache
+
+# --- Build artifacts ---
+build/
+dist/
+*.egg-info/
+*.egg
+
+# --- Environment / secrets ---
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.crt
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Test / coverage / lint ---
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# --- Docker ---
+# Keep Dockerfile / compose / .dockerignore under version control.
+# These are the build/run artifacts that should NOT be committed:
+docker-compose.override.yml
+
+# --- Local model cache (when using Ollama) ---
+# When Ollama runs on the host, the model cache is at ~/.ollama/.
+# Inside the container, the named volume handles persistence.
+.ollama/
+ollama_data/

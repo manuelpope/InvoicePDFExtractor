@@ -1,0 +1,72 @@
+# Mirror of .gitignore plus Docker-specific exclusions.
+# Anything matching these patterns is excluded from the build context,
+# so it never ends up inside the image.
+
+# --- Sensitive runtime data ---
+example/
+examples/
+test_data/
+test_pdfs/
+fixtures/
+uploads/
+api/uploads/
+api/temp/
+temp/
+logs/
+
+# --- Python ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.python-cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Build / distribution ---
+build/
+dist/
+*.egg-info/
+*.egg
+
+# --- Secrets / env files ---
+.env
+.env.*
+secrets/
+*.pem
+*.key
+*.crt
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Local model cache (if present) ---
+.ollama/
+ollama_data/
+
+# --- Docker artifacts (so we don't ship ourselves) ---
+Dockerfile.bak
+docker-compose.override.yml
+.dockerignore
+
+# --- Git / VCS ---
+.git/
+.gitignore
+.gitattributes
+
+# --- Documentation noise (README stays — it gets baked in for metadata) ---
+SPEC.md
+CLASS_MODEL.md
+test_api.py

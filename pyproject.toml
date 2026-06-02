@@ -1,0 +1,54 @@
+[project]
+name = "invoice-extractor"
+version = "1.1.0"
+description = "Language-agnostic invoice PDF extractor powered by local LLMs through Ollama"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Invoice Extractor Contributors" },
+]
+keywords = ["invoice", "pdf", "extraction", "llm", "ollama", "pydantic"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial",
+]
+
+dependencies = [
+    "flask>=3.0.0",
+    "flask-cors>=4.0.0",
+    "pydantic>=2.0.0",
+    "pyyaml>=6.0.1",
+    "pdfplumber>=0.11.0",
+    "pymupdf>=1.24.0",
+    "markitdown>=0.0.1",     # default PDF processor (config: extraction.pdf_processor)
+    "openai>=1.60.0",
+    "httpx>=0.27.0",
+    "ollama>=0.3.0",
+    "litellm>=1.40.0",        # LiteLLM client (alternative provider)
+    "flasgger>=0.9.7",
+]
+
+[project.urls]
+Repository = "https://github.com/manuelpope/InvoicePDFExtractor"
+Issues = "https://github.com/manuelpope/InvoicePDFExtractor/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["core", "api", "shared"]
+
+[dependency-groups]
+# Dev tooling (pytest, smoke-test client) — install with `uv sync --group dev`.
+dev = [
+    "pytest>=7.0.0",
+    "requests>=2.31.0",
+]

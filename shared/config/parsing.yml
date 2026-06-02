@@ -1,0 +1,78 @@
+# JSON Parsing Configuration
+# Customize based on LLM output behavior
+
+default:
+  code_blocks:
+    - pattern: "^```json\\s*"
+      replacement: ""
+    - pattern: "^```\\s*"
+      replacement: ""
+    - pattern: "\\s*```$"
+      replacement: ""
+
+  json_boundary:
+    use_last_brace: true
+    json_start_pattern: "\\{"
+    json_end_pattern: "\\}"
+
+  fixes:
+    - trailing_commas
+    - single_quotes
+    - control_chars
+
+# Model-specific overrides
+qwen2.5:
+  _extends: "default"
+  fixes:
+    - trailing_commas
+    - single_quotes
+    - control_chars
+
+qwen2.5-coder:
+  _extends: "qwen2.5"
+
+qwen2.5:7b:
+  _extends: "qwen2.5"
+
+qwen2.5:14b:
+  _extends: "qwen2.5"
+
+gpt-oss:
+  _extends: "default"
+  code_blocks:
+    - pattern: "^```json\\s*"
+      replacement: ""
+    - pattern: "^```\\s*"
+      replacement: ""
+    - pattern: "\\s*```$"
+      replacement: ""
+    - pattern: "^JSON\\s*:?\\s*"
+      replacement: ""
+  fixes:
+    - trailing_commas
+    - single_quotes
+    - control_chars
+    - extra_text_markers
+
+gemma4:
+  _extends: "default"
+  json_boundary:
+    use_last_brace: false
+
+deepseek-r1:
+  _extends: "default"
+  json_boundary:
+    use_last_brace: false
+  fixes:
+    - trailing_commas
+    - remove_thinking_blocks
+
+llama3:
+  _extends: "default"
+  code_blocks:
+    - pattern: "^```json\\s*"
+      replacement: ""
+    - pattern: "^```\\s*"
+      replacement: ""
+    - pattern: "\\s*```$"
+      replacement: ""

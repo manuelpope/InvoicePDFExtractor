@@ -1,0 +1,32 @@
+# AMD GPU (ROCm) overlay — works on RDNA/RDNA2/RDNA3 and most Navi cards.
+# Requirements on the host:
+#   1. ROCm installed and working (`rocm-smi` should list your GPU).
+#   2. The user running docker must be in the `render` and `video` groups.
+#   3. The ollama image uses the `rocm` tag for ROCm support.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker/compose.amd.yml up
+#
+# Tested with Ollama >= 0.5.x. For older cards (RX 5xx / Vega), some
+# quantization formats may not be supported — Q4_K_M is the safe default.
+
+services:
+  ollama:
+    # AMD requires the ROCm-flavoured image instead of the plain one.
+    image: ollama/ollama:0.5.7-rocm
+    devices:
+      # KFD = Kernel Fusion Dispatcher, DRI = Direct Rendering Infrastructure
+      - "/dev/kfd:/dev/kfd"
+      - "/dev/dri:/dev/dri"
+    group_add:
+      # Gives the container access to the host's render/video groups so it
+      # can read /dev/dri. The GIDs vary per host — set them via env or
+      # override this section if your groups have different IDs.
+      - video
+      - render
+    environment:
+      # Surface only AMD GPUs to the container.
+      - HSA_VISIBLE_DEVICES=all
+      - OLLAMA_LLM_LIBRARY=rocm
+      # Helps the ROCm runtime pick a compatible GPU on heterogeneous hosts.
+      - HIP_VISIBLE_DEVICES=all

@@ -1,0 +1,43 @@
+# Invoice PDF Extractor - Configuration
+# All settings managed via YAML configuration
+
+app:
+  name: "Invoice PDF Extractor"
+  version: "1.1.0"
+  debug: false
+  host: "0.0.0.0"
+  port: 5001
+  upload_folder: "uploads"
+  temp_folder: "temp"
+  max_content_length: 16777216  # 16MB
+
+llm_server:
+  provider: "ollama"
+  url: "http://localhost:11434"
+  api_key: ""
+  # Model: deepseek-coder-v2 fine-tuned for tool calling / JSON-schema structured output
+  # Pull first:  ollama pull MFDoom/deepseek-coder-v2-tool-calling:16b
+  # Size: ~9GB VRAM (Q4_K_M), supports format=<json_schema> via /api/chat
+  model_name: "MFDoom/deepseek-coder-v2-tool-calling:16b"
+  timeout: 180
+  temperature: 0.1
+  top_p: 0.95
+  top_k: 40
+  repeat_penalty: 1.1
+  max_tokens: 4096
+
+extraction:
+  pdf_max_pages: 50
+  truncation_chars: 8000
+  schema_version: "1.0"
+  min_confidence: 0.7
+  pdf_processor: "markitdown"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/extractor.log"
+
+batch:
+  max_files: 10
+  timeout_seconds: 600

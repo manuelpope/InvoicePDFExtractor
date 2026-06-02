@@ -1,0 +1,22 @@
+# NVIDIA GPU overlay — requires nvidia-container-toolkit on the host.
+# Install: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/install-guide.html
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker/compose.nvidia.yml up
+#
+# This file merges with the base docker-compose.yml: it only ADDS the GPU
+# reservation; CPU settings and service definitions are inherited.
+
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      # Helps Ollama decide which layers to offload.
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility

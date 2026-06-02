@@ -1,0 +1,98 @@
+# Base stack: app + Ollama, no GPU (works on any host with Docker).
+#
+# For GPU acceleration pick the overlay that matches your hardware:
+#   NVIDIA: docker compose -f docker-compose.yml -f docker/compose.nvidia.yml up
+#   AMD:    docker compose -f docker-compose.yml -f docker/compose.amd.yml up
+#
+# The first start will download MFDoom/deepseek-coder-v2-tool-calling:16b
+# (~9 GB). Subsequent restarts reuse the `ollama_data` named volume.
+
+name: invoice-extractor
+
+services:
+  ollama:
+    image: ollama/ollama:0.5.7
+    container_name: invoice-ollama
+    restart: unless-stopped
+    # Bound to 127.0.0.1 (not 0.0.0.0) so the port is reachable from the
+    # host for CLI tools like `ollama run`, but NOT exposed to the LAN.
+    # Inside the compose network, `app` reaches Ollama at ollama:11434
+    # directly — this host-side port mapping is not used by the app.
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Sidecar that pulls the model once. The `app` service waits for this
+  # to complete (service_completed_successfully) before starting so the
+  # model is guaranteed to be present on first request.
+  ollama-pull:
+    image: curlimages/curl:8.10.1
+    container_name: invoice-ollama-pull
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    # NOTE: this command MUST be a bare shell script. Previous versions
+    # wrapped the whole thing in a single pair of double quotes which
+    # made the shell treat the entire string as one literal path
+    # (exit 127, "No such file or directory"). Keep it quote-free.
+    # Override the model with:  MODEL=llama3.1:8b docker compose up
+    command: |
+      MODEL=$${MODEL:-MFDoom/deepseek-coder-v2-tool-calling:16b}
+      echo "Pulling $${MODEL}..."
+      curl -fsS -X POST http://ollama:11434/api/pull \
+           -H 'Content-Type: application/json' \
+           -d "{\"model\":\"$${MODEL}\",\"stream\":false}"
+      echo "Model $${MODEL} ready."
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: invoice-app
+    restart: unless-stopped
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    environment:
+      # Inside the compose network, the Ollama service is reachable at ollama:11434
+      # regardless of the host-side port binding above.
+      LLM_SERVER__URL: "http://ollama:11434"
+      # If you want to override the model at runtime without rebuilding:
+      # LLM_SERVER__MODEL_NAME: "MFDoom/deepseek-coder-v2-tool-calling:16b"
+      APP__HOST: "0.0.0.0"
+      APP__PORT: "5001"
+      PYTHONUNBUFFERED: "1"
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      # Persistent runtime data — NEVER baked into the image.
+      - app_uploads:/app/uploads
+      - app_temp:/app/temp
+      - app_logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://localhost:5001/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  ollama_data:
+    name: invoice-extractor-ollama
+  app_uploads:
+    name: invoice-extractor-uploads
+  app_temp:
+    name: invoice-extractor-temp
+  app_logs:
+    name: invoice-extractor-logs
